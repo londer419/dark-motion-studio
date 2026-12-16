@@ -45,6 +45,15 @@ export default function App() {
     return () => { active = false }
   }, [scenes])
 
+  useEffect(() => {
+    if (canvasRef.current) {
+      canvasRef.current.width = ratio[0]
+      canvasRef.current.height = ratio[1]
+      const ctx = canvasRef.current.getContext('2d')
+      if (ctx && scenes.length) drawFrame(ctx, 0, true)
+    }
+  }, [format, scenes, duration, motion, look])
+
   useEffect(() => () => {
     if (rafRef.current) cancelAnimationFrame(rafRef.current)
     scenes.forEach(s => URL.revokeObjectURL(s.url))
