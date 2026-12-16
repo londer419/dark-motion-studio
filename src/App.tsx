@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Aperture, ArrowDown, Check, Clapperboard, Download, Film, ImagePlus, LoaderCircle, Music2, Play, Plus, RefreshCw, Settings2, Sparkles, Trash2, Upload, WandSparkles, X } from 'lucide-react'
+import { Aperture, ArrowDown, Check, Clapperboard, Download, Film, ImagePlus, LoaderCircle, Music2, Play, Plus, Settings2, Sparkles, WandSparkles, X } from 'lucide-react'
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { fetchFile, toBlobURL } from '@ffmpeg/util'
 
@@ -179,7 +179,9 @@ export default function App() {
       await ffmpeg.writeFile('input.webm', await fetchFile(webm))
       await ffmpeg.exec(['-i', 'input.webm', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', 'output.mp4'])
       const data = await ffmpeg.readFile('output.mp4')
-      const mp4 = new Blob([data], { type: 'video/mp4' })
+      const mp4Bytes = new Uint8Array(data.length)
+      mp4Bytes.set(data)
+      const mp4 = new Blob([mp4Bytes.buffer], { type: 'video/mp4' })
       downloadBlob(mp4, 'dark-motion-studio.mp4')
       setStatus('Vídeo MP4 pronto!')
     } catch (error) {
